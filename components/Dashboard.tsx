@@ -23,22 +23,24 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filteredBuses, setFilteredBuses] = useState<BusResult[]>([]);
 
-  // Generate Bus Data (1-70)
-  const allBuses: BusResult[] = Array.from({ length: 70 }, (_, i) => {
-    const id = i + 1;
-    // Mock statuses
-    const r = Math.random();
-    let status: 'Active' | 'Maintenance' | 'Idle' = 'Active';
-    if (r > 0.85) status = 'Maintenance';
-    else if (r > 0.75) status = 'Idle';
+  // Generate Bus Data (1-70) - Static for stability across renders
+  const [allBuses] = useState<BusResult[]>(() =>
+    Array.from({ length: 70 }, (_, i) => {
+      const id = i + 1;
+      // Mock statuses
+      const r = Math.random();
+      let status: 'Active' | 'Maintenance' | 'Idle' = 'Active';
+      if (r > 0.85) status = 'Maintenance';
+      else if (r > 0.75) status = 'Idle';
 
-    return {
-      id,
-      route: `Route ${100 + id} - ${['North', 'South', 'East', 'West'][id % 4]} Campus`,
-      status,
-      eta: `${Math.floor(Math.random() * 20) + 5} min`
-    };
-  });
+      return {
+        id,
+        route: `Route ${100 + id} - ${['North', 'South', 'East', 'West'][id % 4]} Campus`,
+        status,
+        eta: `${Math.floor(Math.random() * 20) + 5} min`
+      };
+    })
+  );
 
   // Filter logic
   useEffect(() => {
@@ -54,7 +56,6 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
 
   useEffect(() => {
     if (!('geolocation' in navigator)) {
-      console.log('Geolocation not supported');
       return;
     }
 
@@ -64,8 +65,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         const speedKmh = position.coords.speed ? Math.round(position.coords.speed * 3.6) : 0;
         setSpeed(speedKmh);
       },
-      (error) => {
-        console.error('Error watching position:', error);
+      () => {
         setGpsActive(false);
       },
       {
@@ -78,8 +78,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
     return () => navigator.geolocation.clearWatch(watchId);
   }, []);
 
-  const handleBusSelect = (busId: number) => {
-    console.log(`Selected Bus ${busId}`);
+  const handleBusSelect = (_busId: number) => {
     setIsSearchOpen(false);
     onNavigate(Screen.TRACK);
   };
