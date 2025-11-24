@@ -1,0 +1,7 @@
+{
+  "name": "Bus Tracker",
+  "description": "A responsive, high-fidelity school bus tracking web application featuring a dashboard, real-time map visualization, and CCTV monitoring interface.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
